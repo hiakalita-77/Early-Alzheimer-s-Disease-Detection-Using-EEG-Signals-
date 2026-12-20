@@ -1,0 +1,12 @@
+.idea/
+.venv/
+venv/
+Dataset/
+CV_FOLDS/
+CV_FOLDS_M2/
+__pycache__/
+*.pyc
+.env
+.env.*
+.streamlit/secrets.toml
+.ipynb_checkpoints/
