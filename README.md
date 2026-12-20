@@ -4,151 +4,65 @@
 
 
 
-\## Project Overview
-
-This B.Tech major project focuses on the early detection of Alzheimer's disease using Electroencephalogram (EEG) signals and machine learning techniques. The project aims to support disease classification through EEG signal analysis and predictive modelling.
+This is my B.Tech major project on Alzheimer's disease detection using EEG signals and machine learning.
 
 
 
-\## Objectives
-
-\- Analyse EEG signals for Alzheimer's disease detection.
-
-\- Apply data preprocessing and feature scaling techniques.
-
-\- Develop machine learning models for disease classification.
-
-\- Build an interactive web application for displaying predictions.
+The project uses XGBoost for classification and Streamlit for the web interface. It includes data preprocessing, feature scaling, model training and prediction using a two-stage classification approach.
 
 
 
-\## Technologies Used
+\## Tech Stack
+
+
 
 \- Python
-
-\- Machine Learning
 
 \- XGBoost
 
 \- Streamlit
 
+\- Machine Learning
+
 \- EEG Signal Processing
 
-\- Git and GitHub
 
 
+\## Project Files
 
-\## Key Features
 
-\- EEG data preprocessing
 
-\- Feature scaling
+\- `app.py` - Web application
 
-\- Two-stage machine learning workflow
+\- `train1.py` and `train2.py` - Model training
 
-\- Model training and prediction
+\- `finaltrain1.py` and `finaltrain2.py` - Final model training
 
-\- Cross-validation workflow
+\- `split1.py` and `split2.py` - Dataset splitting
 
-\- Interactive Streamlit interface
+\- `.pkl` files - Saved models and scalers
 
 
 
-\## Project Workflow
+\## How to Run
 
-1\. EEG data collection
 
-2\. Data preprocessing
 
-3\. Feature preparation and scaling
+Open the project directory, install the required dependencies and run:
 
-4\. Machine learning model training
 
-5\. Model evaluation
 
-6\. Disease classification
+```bash
 
-7\. Web application integration
+streamlit run app.py
 
+```
 
 
-\## Project Structure
 
+The dataset is not included in this repository.
 
 
-\- app.py - Streamlit web application
-
-\- train1.py - Stage 1 model training
-
-\- train2.py - Stage 2 model training
-
-\- finaltrain1.py - Final stage 1 training
-
-\- finaltrain2.py - Final stage 2 training
-
-\- split1.py - Data splitting
-
-\- split2.py - Data splitting
-
-\- Model and scaler files (.pkl)
-
-
-
-\## Running the Application
-
-
-
-Install the required Python dependencies and navigate to the application directory.
-
-
-
-Run the following command:
-
-
-
-&#x20;   streamlit run app.py
-
-
-
-\## Dataset
-
-The original dataset and cross-validation data are excluded from this repository for privacy and data-sharing considerations.
-
-
-
-\## Future Scope
-
-\- Improve model performance using advanced learning techniques.
-
-\- Evaluate the system on larger EEG datasets.
-
-\- Improve the user interface and prediction workflow.
-
-\- Explore potential clinical decision-support applications.
-
-
-
-\## Academic Information
-
-\- Degree: Bachelor of Technology (B.Tech)
-
-\- Branch: Information Technology
-
-\- University: North-Eastern Hill University (NEHU), Shillong
-
-\- Project Type: Major Project
-
-
-
-\## Author
-
-Hia Kalita
-
-
-
-\## Disclaimer
-
-This project is developed for academic and research purposes only. It is not intended to replace professional medical diagnosis.
 
 
 
