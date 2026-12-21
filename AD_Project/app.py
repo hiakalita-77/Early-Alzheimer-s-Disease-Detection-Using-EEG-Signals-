@@ -1,17 +1,19 @@
+
 import streamlit as st
 import pandas as pd
 import numpy as np
 import joblib
-from pathlib import Path
-
-BASE_DIR = Path(__file__).resolve().parent
 import plotly.express as px
 
+from pathlib import Path
 from collections import Counter
+
+BASE_DIR = Path(__file__).resolve().parent
 
 # =====================================================
 # PAGE CONFIG
 # =====================================================
+
 st.set_page_config(
     page_title="Alzheimer Detection System",
     page_icon="🧠",
@@ -21,11 +23,18 @@ st.set_page_config(
 # =====================================================
 # LOAD MODELS
 # =====================================================
+
 @st.cache_resource
 def load_models():
-   stage1_model = joblib.load(
-    BASE_DIR / BASE_DIR / "final_xgboost_model.pkl"
-)
+
+    stage1_model = joblib.load(
+        BASE_DIR / "final_xgboost_model.pkl"
+    )
+
+    stage1_scaler = joblib.load(
+        BASE_DIR / "final_scaler.pkl"
+    )
+
     stage2_model = joblib.load(
         BASE_DIR / "stage2_xgboost_model.pkl"
     )
@@ -41,6 +50,7 @@ def load_models():
         stage2_scaler
     )
 
+
 (
     stage1_model,
     stage1_scaler,
@@ -49,60 +59,61 @@ def load_models():
 ) = load_models()
 
 # =====================================================
-# CITY DATABASE
+# HOSPITAL DATABASE
 # =====================================================
-doctor_db = {
 
-    "delhi": [
+hospital_db = {
+
+    "Delhi": [
         "Apollo Hospital",
         "Max Super Speciality Hospital",
         "BLK-Max Hospital",
         "AIIMS New Delhi"
     ],
 
-    "mumbai": [
+    "Mumbai": [
         "Kokilaben Dhirubhai Ambani Hospital",
         "Lilavati Hospital",
         "Nanavati Max Hospital",
         "Jaslok Hospital"
     ],
 
-    "bangalore": [
+    "Bangalore": [
         "NIMHANS",
         "Manipal Hospital",
         "Apollo Hospital",
         "Fortis Hospital"
     ],
 
-    "jaipur": [
+    "Jaipur": [
         "EHCC Hospital",
         "Fortis Escorts Hospital",
         "Manipal Hospital",
         "SDMH Hospital"
     ],
 
-    "hyderabad": [
+    "Hyderabad": [
         "Yashoda Hospital",
         "Apollo Hospital",
         "KIMS Hospital",
         "CARE Hospitals"
     ],
 
-    "chennai": [
+    "Chennai": [
         "Apollo Hospitals",
         "Fortis Malar",
         "MIOT International",
         "MGM Healthcare"
     ],
 
-    "kolkata": [
+    "Kolkata": [
         "Apollo Gleneagles",
         "Fortis Hospital",
         "Medica Superspecialty",
         "AMRI Hospital"
     ],
 
-    "ahmedabad": [
+    "Ahmedabad": [
         "Apollo Hospital",
         "Zydus Hospital",
         "Sterling Hospital",
@@ -113,6 +124,7 @@ doctor_db = {
 # =====================================================
 # FILE LOADER
 # =====================================================
+
 def load_file(file):
 
     name = file.name.lower()
@@ -121,10 +133,7 @@ def load_file(file):
         return pd.read_csv(file)
 
     elif name.endswith(".tsv"):
-        return pd.read_csv(
-            file,
-            sep="\t"
-        )
+        return pd.read_csv(file, sep="\t")
 
     elif name.endswith(".xlsx"):
         return pd.read_excel(file)
@@ -137,8 +146,19 @@ def load_file(file):
 # =====================================================
 # TITLE
 # =====================================================
+
 st.title(
     "🧠 Alzheimer's Disease Detection System"
+)
+
+st.caption(
+    "Early Detection of Alzheimer's Disease Using EEG Signals"
+)
+
+st.warning(
+    "For research and educational purposes only. "
+    "This application is not a clinical diagnostic tool. "
+    "Use anonymized or sample EEG data only."
 )
 
 st.markdown(
@@ -153,33 +173,45 @@ uploaded_file = st.file_uploader(
 # =====================================================
 # MAIN
 # =====================================================
+
 if uploaded_file is not None:
 
     try:
 
-        df = load_file(
-            uploaded_file
-        )
+        df = load_file(uploaded_file)
+
+        if df is None or df.empty:
+            st.error("The uploaded file is empty or unsupported.")
+            st.stop()
+
+        if df.shape[1] < 18:
+            st.error("The file must contain at least 18 EEG features.")
+            st.stop()
 
         st.success(
-            f"📂 File Uploaded Successfully : {uploaded_file.name}"
+            f"📂 File Uploaded Successfully: {uploaded_file.name}"
         )
 
-        # ==========================================
+        # =============================================
         # FEATURES
-        # ==========================================
-        X = df.iloc[:, :18].values
+        # =============================================
 
-        # ==========================================
+        X = df.iloc[:, :18].apply(
+            pd.to_numeric,
+            errors="raise"
+        ).values
+
+        if not np.isfinite(X).all():
+            st.error("The EEG features contain missing or invalid values.")
+            st.stop()
+
+        # =============================================
         # STAGE 1
-        # ==========================================
-        X1 = stage1_scaler.transform(
-            X
-        )
+        # =============================================
 
-        preds1 = stage1_model.predict(
-            X1
-        )
+        X1 = stage1_scaler.transform(X)
+
+        preds1 = stage1_model.predict(X1)
 
         vote1 = Counter(
             preds1
@@ -187,52 +219,48 @@ if uploaded_file is not None:
 
         st.markdown("---")
 
-        st.subheader(
-            "Stage-1 Detection"
-        )
+        st.subheader("Stage-1 Detection")
 
-        # ==========================================
-        # HEALTHY
-        # ==========================================
+        # =============================================
+        # HEALTHY CLASS
+        # =============================================
+
         if vote1 == 0:
 
             st.success(
-                "🟢 HEALTHY SUBJECT"
+                "🟢 Predicted Class: Healthy"
             )
 
             st.metric(
-                "Diagnosis",
+                "Model Prediction",
                 "Healthy"
             )
 
-            st.success(
-                "No Alzheimer's Disease Indicators Found"
+            st.info(
+                "The model classified the uploaded EEG features "
+                "as belonging to the healthy class. "
+                "This does not rule out Alzheimer's disease."
             )
 
-            st.balloons()
-        # ==========================================
-        # DISEASED
-        # ==========================================
+        # =============================================
+        # ALZHEIMER CLASS
+        # =============================================
+
         else:
 
             st.error(
-                "🔴 Alzheimer's Disease Detected"
+                "🔴 Predicted Class: Alzheimer's Disease"
             )
 
-            # ======================================
+            # =========================================
             # STAGE 2
-            # ======================================
-            X2 = stage2_scaler.transform(
-                X
-            )
+            # =========================================
 
-            preds2 = stage2_model.predict(
-                X2
-            )
+            X2 = stage2_scaler.transform(X)
 
-            probs2 = stage2_model.predict_proba(
-                X2
-            )
+            preds2 = stage2_model.predict(X2)
+
+            probs2 = stage2_model.predict_proba(X2)
 
             vote2 = Counter(
                 preds2
@@ -249,13 +277,13 @@ if uploaded_file is not None:
                 2: "Severe"
             }
 
-            disease = class_names[
-                int(vote2)
-            ]
+            disease = class_names[int(vote2)]
 
-            confidence = np.max(
-                mean_prob
-            ) * 100
+            model_classes = list(stage2_model.classes_)
+
+            class_index = model_classes.index(vote2)
+
+            confidence = mean_prob[class_index] * 100
 
             st.subheader(
                 "Stage-2 Classification"
@@ -280,48 +308,61 @@ if uploaded_file is not None:
                 )
 
             st.metric(
-                "Confidence",
+                "Mean Model Probability for Predicted Class",
                 f"{confidence:.2f}%"
             )
 
-            # =====================================
-            # RISK LEVEL BASED ON DISEASE STAGE
-            # =====================================
+            st.caption(
+                "Model probability is not clinical certainty "
+                "or validated diagnostic accuracy."
+            )
+
+            # =========================================
+            # STAGE-BASED RISK LABEL
+            # =========================================
 
             if disease == "Mild":
 
+                risk_level = "LOW"
+
                 st.warning(
-                    "🟡 LOW RISK"
+                    "🟡 LOW - Stage-based model label"
                 )
 
             elif disease == "Moderate":
 
+                risk_level = "MEDIUM"
+
                 st.warning(
-                    "🟠 MEDIUM RISK"
+                    "🟠 MEDIUM - Stage-based model label"
                 )
 
-            elif disease == "Severe":
+            else:
+
+                risk_level = "HIGH"
 
                 st.error(
-                    "🔴 HIGH RISK"
+                    "🔴 HIGH - Stage-based model label"
                 )
 
-            # ======================================
+            st.caption(
+                "This label is based on the predicted stage "
+                "and is not a validated clinical risk assessment."
+            )
+
+            # =========================================
             # BAR CHART
-            # ======================================
+            # =========================================
+
             chart_df = pd.DataFrame({
 
                 "Class": [
-                    "Mild",
-                    "Moderate",
-                    "Severe"
+                    class_names[int(c)]
+                    for c in model_classes
                 ],
 
-                "Probability": [
-                    mean_prob[0],
-                    mean_prob[1],
-                    mean_prob[2]
-                ]
+                "Probability": mean_prob
+
             })
 
             st.subheader(
@@ -329,19 +370,23 @@ if uploaded_file is not None:
             )
 
             st.bar_chart(
-                chart_df.set_index(
-                    "Class"
-                )
+                chart_df.set_index("Class")
             )
 
-            # ======================================
+            # =========================================
             # PIE CHART
-            # ======================================
+            # =========================================
+
             fig = px.pie(
                 chart_df,
                 names="Class",
                 values="Probability",
-                title="Prediction Probability"
+                title="Prediction Probability",
+                color_discrete_sequence=[
+                    "#2ECC71",
+                    "#F39C12",
+                    "#E74C3C"
+                ]
             )
 
             st.plotly_chart(
@@ -349,111 +394,80 @@ if uploaded_file is not None:
                 use_container_width=True
             )
 
-            # ======================================
-            # CITY
-            # ======================================
+            # =========================================
+            # HOSPITAL INFORMATION
+            # =========================================
+
             st.markdown("---")
 
             st.subheader(
-                "🏥 Recommended Alzheimer's Care Hospitals"
+                "🏥 Hospital Information"
             )
 
-            hospital_db = {
-
-                "Delhi": [
-                    "Apollo Hospital",
-                    "Max Super Speciality Hospital",
-                    "BLK-Max Hospital",
-                    "AIIMS New Delhi"
-                ],
-
-                "Mumbai": [
-                    "Kokilaben Dhirubhai Ambani Hospital",
-                    "Lilavati Hospital",
-                    "Nanavati Max Hospital",
-                    "Jaslok Hospital"
-                ],
-
-                "Bangalore": [
-                    "NIMHANS",
-                    "Manipal Hospital",
-                    "Apollo Hospital",
-                    "Fortis Hospital"
-                ],
-
-                "Jaipur": [
-                    "EHCC Hospital",
-                    "Fortis Escorts Hospital",
-                    "Manipal Hospital",
-                    "SDMH Hospital"
-                ],
-
-                "Hyderabad": [
-                    "Yashoda Hospital",
-                    "Apollo Hospital",
-                    "KIMS Hospital",
-                    "CARE Hospitals"
-                ],
-
-                "Chennai": [
-                    "Apollo Hospitals",
-                    "Fortis Malar",
-                    "MIOT International",
-                    "MGM Healthcare"
-                ],
-
-                "Kolkata": [
-                    "Apollo Gleneagles",
-                    "Fortis Hospital",
-                    "Medica Superspecialty",
-                    "AMRI Hospital"
-                ],
-
-                "Ahmedabad": [
-                    "Apollo Hospital",
-                    "Zydus Hospital",
-                    "Sterling Hospital",
-                    "Shalby Hospital"
-                ]
-            }
+            st.caption(
+                "Illustrative hospital directory. "
+                "Verify specialist availability directly "
+                "with the hospital."
+            )
 
             for city, hospitals in hospital_db.items():
 
                 st.markdown(f"### 📍 {city}")
 
                 for hospital in hospitals:
+
                     st.write(f"🏥 {hospital}")
 
-            # ======================================
-            # REPORT
-            # ======================================
+            # =========================================
+            # DOWNLOAD REPORT
+            # =========================================
+
             report = f"""
-Alzheimer Detection Report
+ALZHEIMER'S DISEASE DETECTION REPORT
 
-Prediction : {disease}
+Early Detection of Alzheimer's Disease Using EEG Signals
 
-Confidence : {confidence:.2f} %
+--------------------------------------------------
 
-Risk Level : {"HIGH" if confidence >=90 else "MEDIUM" if confidence >=70 else "LOW"}
+Uploaded File: {uploaded_file.name}
+
+Model Prediction: {disease}
+
+Mean Model Probability: {confidence:.2f}%
+
+Stage-Based Model Label: {risk_level}
+
+--------------------------------------------------
+
+This report is generated by a machine learning model
+for research and educational purposes only.
+
+Model probability is not clinical certainty.
+The stage-based label is not a validated risk assessment.
+
+Consult a qualified neurologist for clinical diagnosis.
 """
 
             st.download_button(
 
-                "📄 Download Report",
+                label="📄 Download Report",
 
-                report,
+                data=report,
 
-                file_name="alzheimer_report.txt"
+                file_name="alzheimer_report.txt",
+
+                mime="text/plain"
             )
 
         st.markdown("---")
 
         st.caption(
-            "For Research & Educational Purposes Only. Consult a Neurologist for Clinical Diagnosis."
+            "For Research & Educational Purposes Only. "
+            "Consult a Neurologist for Clinical Diagnosis."
         )
 
     except Exception as e:
 
         st.error(
-            str(e)
+            f"Error processing the uploaded file: {str(e)}"
         )
