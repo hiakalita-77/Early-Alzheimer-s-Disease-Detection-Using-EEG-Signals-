@@ -2,6 +2,9 @@ import streamlit as st
 import pandas as pd
 import numpy as np
 import joblib
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent
 import plotly.express as px
 
 from collections import Counter
@@ -20,21 +23,15 @@ st.set_page_config(
 # =====================================================
 @st.cache_resource
 def load_models():
-
-    stage1_model = joblib.load(
-        "final_xgboost_model.pkl"
-    )
-
-    stage1_scaler = joblib.load(
-        "final_scaler.pkl"
-    )
-
+   stage1_model = joblib.load(
+    BASE_DIR / BASE_DIR / "final_xgboost_model.pkl"
+)
     stage2_model = joblib.load(
-        "stage2_xgboost_model.pkl"
+        BASE_DIR / "stage2_xgboost_model.pkl"
     )
 
     stage2_scaler = joblib.load(
-        "stage2_scaler.pkl"
+        BASE_DIR / "stage2_scaler.pkl"
     )
 
     return (
