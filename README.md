@@ -4,15 +4,15 @@
 
 
 
-This is my B.Tech major project on Alzheimer's disease detection using EEG signals and machine learning.
+A B.Tech major project focused on Alzheimer's disease detection using EEG signals and machine learning.
 
 
 
-The project uses XGBoost for classification and Streamlit for the web interface. It includes data preprocessing, feature scaling, model training and prediction using a two-stage classification approach.
+The application allows users to upload EEG feature files and generate predictions using trained XGBoost models.
 
 
 
-\## Tech Stack
+\## Technologies Used
 
 
 
@@ -22,47 +22,78 @@ The project uses XGBoost for classification and Streamlit for the web interface.
 
 \- Streamlit
 
-\- Machine Learning
+\- Scikit-learn
 
-\- EEG Signal Processing
+\- Pandas
+
+\- NumPy
+
+\- Plotly
 
 
 
-\## Project Files
+\## Features
 
 
 
-\- `app.py` - Web application
+\- EEG feature file upload
 
-\- `train1.py` and `train2.py` - Model training
+\- CSV, TSV and Excel file support
 
-\- `finaltrain1.py` and `finaltrain2.py` - Final model training
+\- Data preprocessing and feature scaling
 
-\- `split1.py` and `split2.py` - Dataset splitting
+\- Machine learning classification
 
-\- `.pkl` files - Saved models and scalers
+\- Interactive data visualization
 
+
+
+
+## Application Preview
+
+### Dashboard
+![Dashboard](screenshots/dashboard.png)
+
+### Data Visualization
+![Data Visualization](screenshots/visualization.png)
+
+### Prediction Results
+![Prediction Results](screenshots/prediction.png)
 
 
 \## How to Run
 
 
 
-Open the project directory, install the required dependencies and run:
+Navigate to the AD Project folder and run:
 
 
 
 ```bash
 
-streamlit run app.py
+python -m streamlit run app.py
 
 ```
 
 
 
-The dataset is not included in this repository.
+\## Dataset
 
 
+
+The original dataset is not included in this repository.
+
+
+
+\## About
+
+
+
+Developed as part of the B.Tech Information Technology major project at North-Eastern Hill University, Shillong.
+
+
+
+For academic and research purposes only.
 
 
 
