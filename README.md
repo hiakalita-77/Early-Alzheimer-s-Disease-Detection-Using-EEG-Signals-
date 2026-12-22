@@ -44,6 +44,32 @@ An interactive web application is developed using Streamlit, allowing users to u
 7. Prediction visualization
 8. Web application deployment
 
+
+## Sample EEG Datasets
+
+Download the following sample EEG feature files to explore
+the Alzheimer's Disease Detection System.
+
+| Dataset Category | Download |
+|---|---|
+| Healthy | [Download CSV](AD_Project/sample_data/healthy_sample.csv) |
+| Mild | [Download CSV](AD_Project/sample_data/mild_sample.csv) |
+| Moderate | [Download CSV](AD_Project/sample_data/moderate_sample.csv) |
+| Severe | [Download CSV](AD_Project/sample_data/severe_sample.csv) |
+
+### How to Test the Application
+
+1. Open the [Live Application](https://alzheimers-eeg-detection.streamlit.app/).
+2. Download any sample EEG dataset.
+3. Upload the downloaded CSV file.
+4. View the model prediction and probability distribution, where available.
+5. Download the prediction report, where available.
+
+**Disclaimer:** This project is intended for research and
+educational purposes only, not clinical diagnosis.
+Dataset categories and model predictions may differ.
+
+
 ## Classification Approach
 
 ### Stage 1: Disease Detection
