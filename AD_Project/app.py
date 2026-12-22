@@ -114,9 +114,9 @@ hospital_db = {
     ],
 
     "Ahmedabad": [
-        "Apollo Hospital",
         "Zydus Hospital",
         "Sterling Hospital",
+        "Zydus Hospital",
         "Shalby Hospital"
     ]
 }
@@ -143,6 +143,7 @@ def load_file(file):
 
     return None
 
+
 # =====================================================
 # TITLE
 # =====================================================
@@ -160,6 +161,70 @@ st.warning(
     "This application is not a clinical diagnostic tool. "
     "Use anonymized or sample EEG data only."
 )
+
+# =====================================================
+# SAMPLE EEG DATASETS
+# =====================================================
+
+st.subheader("📥 Download Sample EEG Datasets")
+
+st.caption(
+    "Don't have an EEG feature file? Download a sample "
+    "CSV file and upload it below to explore the prediction system."
+)
+
+sample_dir = BASE_DIR / "sample_data"
+
+samples = {
+    "Healthy": "healthy_sample.csv",
+    "Mild": "mild_sample.csv",
+    "Moderate": "moderate_sample.csv",
+    "Severe": "severe_sample.csv"
+}
+
+cols = st.columns(4)
+
+for col, (label, filename) in zip(cols, samples.items()):
+
+    sample_path = sample_dir / filename
+
+    with col:
+
+        if sample_path.is_file():
+
+            if sample_path.stat().st_size <= 10 * 1024 * 1024:
+
+                st.download_button(
+                    label=f"⬇ Download {label}",
+                    data=sample_path.read_bytes(),
+                    file_name=filename,
+                    mime="text/csv",
+                    key=f"sample_{label}",
+                    use_container_width=True
+                )
+
+            else:
+
+                st.warning(
+                    f"{label} sample is too large."
+                )
+
+        else:
+
+            st.info(
+                f"{label} sample unavailable."
+            )
+
+st.caption(
+    "Samples are provided for demonstration only. "
+    "Dataset categories and model predictions may differ."
+)
+
+st.divider()
+
+# =====================================================
+# FILE UPLOAD
+# =====================================================
 
 st.markdown(
     "### Upload EEG Feature File"
@@ -181,11 +246,19 @@ if uploaded_file is not None:
         df = load_file(uploaded_file)
 
         if df is None or df.empty:
-            st.error("The uploaded file is empty or unsupported.")
+
+            st.error(
+                "The uploaded file is empty or unsupported."
+            )
+
             st.stop()
 
         if df.shape[1] < 18:
-            st.error("The file must contain at least 18 EEG features.")
+
+            st.error(
+                "The file must contain at least 18 EEG features."
+            )
+
             st.stop()
 
         st.success(
@@ -202,7 +275,11 @@ if uploaded_file is not None:
         ).values
 
         if not np.isfinite(X).all():
-            st.error("The EEG features contain missing or invalid values.")
+
+            st.error(
+                "The EEG features contain missing or invalid values."
+            )
+
             st.stop()
 
         # =============================================
@@ -279,15 +356,19 @@ if uploaded_file is not None:
 
             disease = class_names[int(vote2)]
 
-            model_classes = list(stage2_model.classes_)
+            model_classes = list(
+                stage2_model.classes_
+            )
 
             class_index = model_classes.index(vote2)
 
             confidence = mean_prob[class_index] * 100
 
-            st.subheader(
-                "Stage-2 Classification"
-            )
+            st.subheader("Stage-2 Classification")
+
+            # =========================================
+            # CLASSIFICATION RESULTS
+            # =========================================
 
             if disease == "Mild":
 
@@ -414,7 +495,7 @@ if uploaded_file is not None:
 
                 st.markdown(f"### 📍 {city}")
 
-                for hospital in hospitals:
+                for hospital in dict.fromkeys(hospitals):
 
                     st.write(f"🏥 {hospital}")
 
@@ -449,13 +530,9 @@ Consult a qualified neurologist for clinical diagnosis.
 """
 
             st.download_button(
-
                 label="📄 Download Report",
-
                 data=report,
-
                 file_name="alzheimer_report.txt",
-
                 mime="text/plain"
             )
 
